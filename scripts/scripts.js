@@ -211,6 +211,7 @@ function loadDelayed() {
   const instances = new Map();
 
   window.aemFloatingName = {
+    console.log("Defining floating names on window");
     show(id, name, options = {}) {
       instances.get(id)?.destroy();
       const instance = createFloatingName(name, options);
@@ -225,6 +226,8 @@ function loadDelayed() {
       instances.delete(id);
     },
   };
+
+  aemFloatingName.show('default', 'AEM Boiler Practice', {});
 }
 
 async function loadPage() {
