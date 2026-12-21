@@ -117,4 +117,41 @@ export function createFloatingName(name, options = {}) {
     }
 
     el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-    rafId = request
+    rafId = requestAnimationFrame(step);
+  }
+
+  function handleResize() {
+    const { width: bw, height: bh } = getBounds();
+    const maxX = Math.max(0, bw - el.offsetWidth);
+    const maxY = Math.max(0, bh - el.offsetHeight);
+    if (x > maxX) x = maxX;
+    if (y > maxY) y = maxY;
+  }
+
+  window.addEventListener("resize", handleResize);
+  rafId = requestAnimationFrame(step);
+
+  return {
+    element: el,
+    setText(newText) {
+      el.textContent = String(newText ?? "");
+      handleResize();
+    },
+    pause() {
+      running = false;
+      cancelAnimationFrame(rafId);
+    },
+    resume() {
+      if (running) return;
+      running = true;
+      rafId = requestAnimationFrame(step);
+    },
+    destroy() {
+      this.pause();
+      window.removeEventListener("resize", handleResize);
+      el.remove();
+    },
+  };
+}
+
+export default createFloatingName;
