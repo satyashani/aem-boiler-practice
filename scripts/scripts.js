@@ -12,6 +12,8 @@ import {
   buildBlock,
 } from './aem.js';
 
+import {createFloatingName} from './floater.js';
+
 if (window.trustedTypes && window.trustedTypes.createPolicy) {
   const innerTT = window.trustedTypes.createPolicy('tt-inner', {
     createHTML: (s) => s, // avoid stack overflow
@@ -206,6 +208,23 @@ async function loadLazy(doc) {
 function loadDelayed() {
   import('./consent-check.js');
   // load anything that can be postponed to the latest here
+  const instances = new Map();
+
+  window.aemFloatingName = {
+    show(id, name, options = {}) {
+      instances.get(id)?.destroy();
+      const instance = createFloatingName(name, options);
+      instances.set(id, instance);
+      return instance;
+    },
+    update(id, name) {
+      instances.get(id)?.setText(name);
+    },
+    remove(id) {
+      instances.get(id)?.destroy();
+      instances.delete(id);
+    },
+  };
 }
 
 async function loadPage() {
